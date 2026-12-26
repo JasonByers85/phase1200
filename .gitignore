@@ -1,0 +1,13 @@
+/build/
+/dist/
+*.bmp
+*.log
+*.o
+.DS_Store
+._*
+__pycache__/
+/Samples/
+*.phase.json
+!/demos/First Light.phase.json
+!/demos/First Light - Arrangement.phase.json
+!/demos/Jungle Pads.phase.json

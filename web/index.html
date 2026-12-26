@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PHASE 1200 • Sample + MIDI tracker</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#151e33;color:#101a2b;font:15px monospace;--face:#bec7d2;--light:#f8ffff;--dark:#455165;--mint:#72f1cf;--gold:#ffb858;--blue:#1254cb;--ink:#091528}
+main{width:min(1460px,98%);margin:1vh auto;background:var(--face);border:2px solid #060f21;box-shadow:0 12px 50px #010b1c;padding:4px}
+.flex,header,.transport,.tabs,.head,.status,.rack,.bar{display:flex;align-items:center;gap:6px}
+header{background:#154cbe;color:white;padding:5px 9px;margin-bottom:4px;font-size:16px;box-shadow:inset 1px 1px #6991fb;letter-spacing:.03em}
+header b{width:15px;height:15px;background:#d5dde5;border:2px solid #022555;box-shadow:1px 1px white}header i{border:2px solid white;width:17px;height:13px;margin-left:4px}
+.right{margin-left:auto}
+button,select,input{font:inherit;color:inherit;min-width:0}button,.raised,.tabs label,select{cursor:pointer;background:var(--face);border:2px solid;border-color:var(--light) var(--dark) var(--dark) var(--light);border-radius:0;padding:7px 10px}
+button:active,button.on,.well,.tabs label:active,input[type=number]{border:2px solid;border-color:var(--dark) var(--light) var(--light) var(--dark)}
+button:hover,.tabs label:hover{filter:brightness(1.09)}button.on{background:#214888;color:white}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:2px solid #ff6b28}
+.transport{padding:9px 10px;gap:10px;flex-wrap:wrap}
+.logo{font:italic 1000 clamp(23px,2.4vw,36px)/1 Arial,sans-serif;letter-spacing:-.08em;display:flex;align-items:center;gap:6px;margin-right:12px}
+.logo:before{content:'';display:block;width:8px;height:.82em;transform:skew(-20deg);background:#ed4f3d;box-shadow:10px 0 #f59528,20px 0 #ffda44;margin:0 22px 0 5px}
+#record{background:#ffdfd7;color:#9e1d26;min-width:102px}
+#record.on{background:#be172d;color:white}
+main.recording .strip.sel{box-shadow:inset 0 4px #f41d34;background:#ffcdc1}
+main.recording .cell.active{background:#cc1931!important;color:white!important}
+main.recording .cell.active b{color:white}
+main.recording .bar{background:#891127}
+.strip .flex{min-height:26px}
+.strip select{flex:1;font-size:13px;padding:2px 0;background:#f4dfb8}
+.strip .name span{font-size:12px;color:#66441b}
+.strip .name{display:flex;align-items:center;gap:4px}
+.strip .name b{font-weight:normal;overflow:hidden;text-overflow:ellipsis}
+.strip .name span{flex:none}
+.strip .flex button{padding:3px 2px}.strip select{appearance:none;text-align:center;background:#ffdea6;padding:3px 0}.strip select:hover{background:#ffcb78}
+#strips{padding-right:var(--scrollbar,0px)}
+@media(max-width:1210px){.transport{gap:4px;padding:6px 3px}.transport button{padding:6px}.logo{margin-right:2px}.wrap{scrollbar-width:thin}}
+.logo span{color:#1745a2}.transport button{min-height:42px}
+#play{background:#7de0be;min-width:91px;color:#0c2430}#play.on{background:#40fabe}
+input[type=number]{background:var(--ink);color:var(--mint);width:74px;padding:4px 5px;font-size:21px}
+.transport label{display:flex;align-items:center;gap:5px}
+#pos{background:var(--ink);color:white;padding:8px 10px;font-size:18px}
+#connect{background:#283853;color:var(--gold)}
+.tabs{gap:3px;margin:2px 0 0}.tabs button,.tabs label{padding:7px 12px}
+.rack{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:4px 0}
+.unit{min-width:0;background:#a2aebc;padding:5px}
+.head{margin-bottom:5px;flex-wrap:wrap}.head strong{font:900 14px Arial;letter-spacing:.05em}
+.tag{color:#092438;background:var(--mint);padding:4px 7px;font-size:15px}
+.fm .tag{background:var(--gold)}
+.head select,.head button{padding:4px 6px}
+.scope{height:94px;display:block;width:100%;background:#0b1b2b}
+.sub{display:flex;justify-content:space-between;font-size:14px;padding-top:5px;gap:4px;flex-wrap:wrap}
+.keys{height:94px;background:var(--ink);padding:8px;display:flex;gap:10px;align-items:center;color:var(--gold)}
+#keyboard{flex:1;position:relative;display:flex;height:100%}
+#keyboard button{background:#dee5e7;padding:0;flex:1;border:1px solid #14233a;border-bottom:5px solid #798492}
+#keyboard button.black{position:absolute;height:60%;width:4.7%;z-index:2;background:#10192b;border-bottom:5px solid #455065}
+#keyboard button.hit,#keyboard button:active{background:var(--gold)}
+#ch{font-size:30px;text-align:center;padding:0 5px}.keys small{display:block;font:13px monospace;margin-bottom:6px}
+.wrap{overflow-x:auto}.panel{min-width:1140px}.row{display:grid;grid-template-columns:42px repeat(12,minmax(0,1fr))}
+.strip{padding:4px;background:#aec2c8;border:2px solid;border-color:#efffff #536179 #536179 #efffff;min-width:0;box-shadow:inset 0 4px #18a88a}
+.strip.ext{background:#c9bba8;box-shadow:inset 0 4px #ec8b20}
+.strip.sel{background:#d7eaff}.strip.muted{background:#909aa9}.strip button{padding:3px 4px}
+.strip .name{border:0;background:none;text-align:left;width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:clamp(14px,1.3vw,19px);padding:6px 0 4px}
+.strip .flex{gap:2px}.strip small{font-size:13px;flex:1;white-space:nowrap}
+.meter{height:6px;background:#324357;margin-top:3px;position:relative}
+.meter b{display:block;background:repeating-linear-gradient(90deg,#65ffcc 0 6px,#274437 6px 8px);height:100%;width:0}
+.ext .meter b{background:repeating-linear-gradient(90deg,#ffbc54 0 6px,#584821 6px 8px)}
+#grid{height:clamp(260px,calc(100vh - 535px),680px);background:#071226;overflow:auto;scrollbar-color:#879bb7 #0c1932;scrollbar-width:thin}
+#grid .row{height:23px;line-height:23px;color:#506181}
+#grid .row.beat{background:#102344;color:#677da1}
+#grid .row.hot{background:#2158ae;color:#b8d3f0}
+.cell,.num{font-size:clamp(14px,1.17vw,17px);border:0;border-left:2px solid #344360;text-align:center;background:none;padding:0;white-space:pre}
+.cell:nth-child(6){border-left:3px solid #a4774f}.num{color:#a7c7f5;border:0}
+.cell.pop{color:#80f4d0}.cell.pop.ext{color:#ffc379}.cell b{font-weight:normal;color:#e3ecff}.cell.dim{opacity:.42}
+.cell.active{background:#ffbc5f!important;color:#14132d!important}.cell.active b{color:#14132d}
+.cell:hover{background:#354776}.bar{background:#203456;color:#eef8ff;padding:5px 9px;justify-content:space-between;flex-wrap:wrap}
+.status{background:#a1afc2;padding:7px;flex-wrap:wrap}.status button{padding:4px 8px}
+#hint{font:14px/1.35 -apple-system,Arial,sans-serif;padding:4px 7px}
+dialog{background:var(--face);color:#14213a;border:3px outset #efffff;padding:6px;width:min(770px,94%);box-shadow:8px 8px #08152999}
+dialog::backdrop{background:#061533b8}dialog header{font-size:18px}dialog header button{color:#0a1c34;padding:2px 7px}
+.body{padding:12px;font:16px/1.5 -apple-system,Arial,sans-serif}
+.body p{margin:8px 0 14px}.body select{max-width:100%}
+.flow{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:center;font:17px/1.3 monospace;text-align:center;padding:14px 10px;background:var(--ink);color:white}
+.flow div{padding:12px 4px;background:#182d4e}.flow .local{color:var(--mint)}.flow .external{color:var(--gold)}
+#device{max-width:100%}.body button{margin:4px 0}
+@media(max-width:980px){.rack{grid-template-columns:1fr}.tabs{flex-wrap:wrap}.right{margin-left:0}header .right{margin-left:auto}.logo{width:100%}.tabs label,.tabs button{padding:6px}.transport{gap:5px}.keys,.scope{height:76px}#hint{font-size:13px}}
+.tabs{flex-wrap:wrap}.tabs button,.tabs label,.tabs select{padding:7px 8px}#choose{max-width:163px;color:#99ffde;background:#122342}
+#projectTitle{color:#fff696;max-width:36vw;text-overflow:ellipsis;overflow:hidden;white-space:nowrap}
+#projects{background:#d7deec}#save,#playSong{background:#8adfc1}#arrange{background:#ffcf87}
+#steps{max-height:42vh;overflow:auto;background:#182842;border:2px inset white;padding:6px;color:#fdfffb;margin:10px 0}
+#steps .flex{gap:7px;padding:3px 4px;flex-wrap:wrap}#steps .flex.current{background:#2356a9}
+#steps button,#steps select{color:#101a2b;margin:0;padding:5px 8px}#steps select{width:218px}
+#steps button:disabled{opacity:.5;cursor:default}#steps input{font-size:17px;width:62px}
+#duration{float:right;padding:10px 0}#projectDialog input,#patternName{background:#142440;color:#fff;padding:6px;max-width:60%}
+#renameIndex{max-width:12em}#projectDialog,#arranger{font:16px monospace}
+@media(max-width:1300px){.tabs button,.tabs select,.tabs label{padding:6px 5px;font-size:14px}#choose{max-width:130px}}
+.bar input[type=number]{font-size:15px;width:62px;padding:1px 3px}
+#grid{user-select:none}#grid .cell.marked{background:#236363;color:white}#grid .cell.marked b{color:#92ffe4}
+.blocktools{padding:4px 7px;background:#354776;color:white}.blocktools button{color:var(--ink)}#blockdouble{background:var(--gold)}
+#slots{display:grid;grid-template-columns:repeat(4,1fr);grid-auto-flow:column;grid-template-rows:repeat(16,1fr);background:var(--ink);gap:1px}
+#slots button,#chops button{padding:4px 6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#162946;color:var(--mint);border:0;text-align:left}
+#slots button.empty{color:#93a5c1}#slots button.on,#chops button.on,#withPattern{color:var(--ink);background:var(--gold)}
+#slots button:hover,#chops button:hover{background:#2051aa;color:white}
+#chops{display:grid;gap:2px;margin:6px 0}
+#chops button{text-align:center;padding:10px 0}
+#sliceWave{width:100%;height:190px;touch-action:none;cursor:crosshair;display:block}
+#bankDialog,#sliceDialog{width:min(940px,94%);overflow:auto}
+#bankDialog .flex,#sliceDialog .flex{margin-top:8px;flex-wrap:wrap}
+#bankStatus,#sliceInfo{background:var(--ink);color:var(--mint);padding:10px;margin:6px 0}
+#bank,#addPads,#useSlot{background:var(--mint)}#slicer{background:var(--gold)}
+@media(max-width:680px){#slots{grid-template-columns:repeat(2,1fr);grid-template-rows:repeat(32,1fr)}}
+</style>
+<main>
+<header><b></b> PHASE 1200 &nbsp; / &nbsp; Sample + MIDI tracker &nbsp; / &nbsp; <span id="projectTitle">First Light</span><span class="right">Studio 03</span><i></i></header>
+<div class="transport">
+<div class="logo">PHASE<span>1200</span></div>
+<button id="play">▶ Play</button><button id="record" aria-pressed="false" title="Start or end a live take (F2)">● Record</button><button id="stop">■ Stop</button><button id="step">Step ↓</button>
+<label>BPM <input id="tempo" type="number" min="40" max="240" value="116"></label>
+<div class="well" id="pos">00 / 1F</div>
+<button class="right" id="connect">● FM-1 · Preview</button>
+<button id="wiring">Signal flow</button>
+</div>
+<div class="tabs">
+<button class="on" id="pattern">Pattern</button><button id="song" title="Previous / next song step · Shift+← / Shift+→">Song</button>
+<select id="choose" aria-label="Current pattern" title="Previous / next pattern · Shift+↑ / Shift+↓"></select><button id="addPattern" title="Add blank pattern">+ New</button><button id="copyPattern">Duplicate</button><button id="arrange">Arrange</button>
+<button id="muteAll">Mute MIDI</button><button id="muteSamples">Mute samples</button>
+<button id="test">Test MIDI</button><button id="help" class="right">Keys ?</button><button id="projects">File</button>
+</div>
+<div class="rack">
+<div class="unit well">
+<div class="head"><span class="tag" id="slot">S1</span><strong id="sampleName">KICK</strong>
+<button class="right" id="bank">Bank</button><button id="slicer">Slice</button><button id="load" title="Load WAV or 8SVX into this instrument">Load</button><input type="file" id="sample" hidden><button id="audition">▶ Hit</button></div>
+<canvas class="scope well" id="scope" width="1000" height="164"></canvas>
+<div class="sub"><span id="format"></span><span>C-3 · root</span><span>One shot</span></div>
+</div>
+<div class="unit well fm">
+<div class="head"><span class="tag" id="lane">M1</span><strong id="fmName">FM BASS</strong> <button id="freeze" title="Export one local preview note as an Amiga sample">→ 8SVX</button>
+<select class="right" id="role" aria-label="MIDI track role" title="Local preview and key layout. Match your synth setup."><option value="synth">Synth</option><option value="drums">Drums</option><option value="off">Off</option></select><label>CH <select id="channel"></select></label><label>Gate <select id="gate"><option>1</option><option>2</option><option>3</option><option>4</option><option>6</option><option>8</option></select></label></div>
+<div class="keys well"><div id="ch"></div><div id="keyboard"></div></div>
+<div class="sub"><span id="mode">Local FM sketch</span><span>Gate in rows</span><span id="last">Note —</span></div>
+</div></div>
+<div class="bar"><span><span id="position">Pattern 00 · 32 rows</span></span><span>NOTE &nbsp; INST &nbsp; VEL [hex]</span><label>Rows <input id="patternRows" type="number" min="1" max="128" value="32"></label><label>Skip <input id="noteSkip" type="number" min="0" max="127" value="1"></label></div>
+<div class="wrap"><div class="panel"><div class="row" id="strips"></div><div id="grid" tabindex="0"></div></div></div>
+<div class="status blocktools"><button id="blockall">All</button><button id="blockcut">Cut</button><button id="blockcopy">Copy</button><button id="blockpaste">Paste</button><button id="blockduplicate">Duplicate below</button><button id="blockdouble">Double pattern</button><span id="region">Drag cells or row numbers to select</span></div>
+<div class="status"><span id="cursor"></span><label class="right">Velocity <input type="number" id="vel" min="1" max="127" value="100"></label>
+<button id="erase">Delete note</button><button id="undo">Undo</button><button id="clear">Clear pattern</button><button id="panic">Panic</button></div>
+<div id="hint" role="status">Space plays • F2 records Z–M and Q–U • Shift+↑ / ↓ changes pattern • Shift+← / → changes song step</div>
+</main>
+<dialog id="projectDialog"><header>File<button class="right" onclick="this.closest('dialog').close()">×</button></header>
+<div class="body">
+<label>Project name <input id="projectName" maxlength="48"></label> <button id="renameProject">Apply</button>
+<p id="stats"></p>
+<p><button id="save">Save project</button> <button id="saveAs">Save as…</button> <button id="saveTake">Save new take</button> <button id="openButton">Open project</button><input type="file" id="open" accept=".json" hidden></p>
+<p><label><input id="keepKit" type="checkbox"> Keep current samples when creating a new project</label></p>
+<button id="newProject">New project</button> <button id="restore">Restore First Light demo</button> <button id="demoSong">First Light · Song</button> <button id="jungleDemo" hidden>Jungle Pads</button> <button id="previous">Previous project</button>
+<p>Save project updates your named file where supported. Download project creates a copy. Save new take downloads a snapshot without switching projects. Save your changes before leaving. External synth patches stay on the FM-1.</p>
+</div></dialog>
+<dialog id="arranger"><header>Song arrangement<button class="right" onclick="this.closest('dialog').close()">×</button></header>
+<div class="body">
+<label>Pattern <select id="renameIndex"></select></label> <input aria-label="Pattern name" id="patternName" maxlength="24"> <button id="renamePattern">Rename</button>
+<p>Link patterns in playback order. Change × to repeat a pattern. Editing a pattern changes every linked step. Duplicate for a variation.</p>
+<div id="steps"></div>
+<button id="append">+ Add step</button> <label><input id="loop" type="checkbox" checked> Loop song</label> <span id="duration"></span>
+<div class="flex"><button id="playSong">▶ Play song</button><button id="done" class="right">Done</button></div>
+</div></dialog>
+<dialog id="route"><header>02 &nbsp; / &nbsp; Signal flow <button class="right" onclick="this.closest('dialog').close()">×</button></header>
+<div class="body">
+<div class="flow">
+<div class="local">S1–S4<br>Amiga samples</div>→<div class="local">Computer audio<br>out</div>
+<div class="external">M1–M8<br>MIDI notes + velocity</div>→<div class="external">M-VAVE FM-1<br>audio out</div>
+<div style="grid-column:1/-1">Both audio outputs → stereo mixer → speakers</div>
+</div>
+<p><b>Computer leads.</b> Use one tracker clock. Choose the patches on the device and match the amber tracks to its receive channels. Leave its sequencer stopped. The tracker sends note-on and note-off. Gate sets the note length.</p>
+<p><b>On the Mac</b> you can try USB MIDI in a compatible browser. Use the FM-1 button to pick the port. The synth replaces the eight preview voices. Listen to both audio outputs.</p>
+<p><b>On THEA1200</b> open the Linux version in Pandory Desktop. F6 selects a MIDI output. F7 tests it. Sample audio goes to the computer and MIDI audio comes from your synth.</p>
+<p><b>Freeze to sample.</b> Use → 8SVX to export a local FM preview at C-3, then load it into a sample track. Capturing the real FM-1 would need an audio input and a recorder.</p>
+</div></dialog>
+<dialog id="midi"><header>03 &nbsp; / &nbsp; FM-1 output<button class="right" onclick="this.closest('dialog').close()">×</button></header>
+<div class="body"><b id="state">Preview uses eight local FM sounds.</b>
+<p>Choose a MIDI output only if you want to play an external synth. Stop its sequencer and set the patches on the device. Select a role and channel for each amber track. All eight can play synth parts. Channel 10 has no special treatment. Choose Off for unused parts.</p>
+<button id="scan">List MIDI outputs</button> <select id="device" aria-label="MIDI port"><option value="">Choose FM-1…</option></select>
+<p id="info">No MIDI access requested. No firmware changes, clock, SysEx or preset writes.</p>
+<button id="use">Use selected output</button> <button id="preview">Local preview</button>
+</div></dialog>
+<dialog id="check"><header>MIDI channel test<button class="right" onclick="this.closest('dialog').close()">×</button></header>
+<div class="body">
+<b id="testOutput"></b>
+<p>Choose different patches on the synth. This plays the same short note on each assigned channel, one at a time. Tracks set to Off are skipped. The pattern stays untouched.</p>
+<label>Tracks <select id="testCount"><option value="4">M1–M4</option><option value="6">M1–M6</option><option value="8" selected>M1–M8</option></select></label>
+<button id="startTest">Run test</button> <button id="endTest" disabled>Stop</button>
+<p class="bar" id="testLog" role="status"></p>
+<p>If all notes play the selected part, look for MIDI IN on the device. Use separate track channels instead of SEL. Check for an Auto Channel override. The USB name alone cannot identify your firmware.</p>
+</div></dialog>
+<dialog id="guide"><header>Tracker keys<button class="right" onclick="this.closest('dialog').close()">×</button></header><div class="body">
+<p><b>Space</b> plays from the cursor or pauses. <b>Stop</b> returns to row 00. <b>Step</b> plays one row. Click a track name to focus its instrument. The mute and solo buttons work per track.</p>
+<p><b>Record (F2)</b> starts the loop or joins it mid-playback. Type on the selected track. Notes snap to the nearest row. MIDI notes stack in the same cell. On a synth track, hold a key to record its length. Press Record again to end the take while playback continues. Undo removes one take.</p>
+<p><b>Play without recording</b> to audition keys. When stopped, Skip controls step entry. While playing, use the left and right arrows or track names to change the active track. Each sample track plays one sound at a time.</p>
+<p><b>Channel</b> under each amber track chooses MIDI 1–16. Tracks can share a channel. Gate sets the default note length for step entry. Recorded synth notes use their own lengths.</p>
+<p><b>Bank · Ctrl/Cmd+I</b> selects a sound for new notes on S1–S4. Click to hear, double-click to use. The middle number of a sample cell is its instrument (01–64). Import into an empty slot to keep your old sounds.</p>
+<p><b>Slice</b> chops the loaded sound into 4, 8 or 16 pads. Drag markers and press P for a new pattern. Play from Z through 3 in keyboard order. Bank → Use pitched plays a slice melodically. Bank → Play pads recalls its entire group.</p>
+<p><b>Z S X D C V G B H N J M</b> enters C-3 through B-3. <b>Q 2 W 3 E R 5 T 6 Y 7 U</b> goes one octave higher. Arrow keys move the cursor when stopped. Delete clears the cell.</p>
+<p>A +2 beside a pitch means two more notes. Hover to see the chord. Click a note and change Velocity below. Each MIDI track records up to four notes at once. Set Skip to 0 to build chords while stopped. The on-screen keyboard always auditions without editing. Panic releases the notes this tracker is playing.</p>
+<p><b>Synth / Drums / Off</b> applies to the selected amber track. Synth and Drums set the local sound and keyboard range. Existing notes keep their pitch. Drums starts at MIDI 36 with kick, snare, clap and hat on 36, 38, 39 and 42 in the preview. MIDI sends the original notes to the chosen channel. Set the actual sounds on your device. Off silences the track.</p>
+<p><b>Shift+↑ / Shift+↓</b> selects the previous or next pattern and loops it in Pattern mode. <b>Shift+← / Shift+→</b> moves between arrangement steps in Song mode. Both wrap around. During playback the new selection takes over on the next row without interrupting recording or cutting held notes.</p>
+<p>Drag a rectangle of notes or the row numbers for full rows. Duplicate below copies the region, expanding the pattern as needed. Double pattern repeats all tracks in independently editable rows, up to 128. Use Undo to restore overwritten notes.</p>
+<p><b>Rows</b> sets this pattern's length from 1 to 128. Shortening hides notes. <b>Skip</b> controls cursor movement after typing a note. Shift+Enter inserts a row in one track. Shift+Delete pulls it up.</p>
+<p><b>Pattern</b> loops one pattern. + New creates an empty one. Duplicate copies the current notes. Choose Arrange to add them to the song, set repeat counts and change the order. Song plays the arrangement. Stop returns to the start.</p>
+<p><b>File</b> lets you name the project, start fresh or restore the original demo. Ctrl/Cmd+S saves your project. Add Shift for Save As. Open project also accepts older PHASE block files.</p>
+</div></dialog>
+<dialog id="bankDialog">
+<header>Instrument bank <span id="bankSize"></span><button class="right" id="closeBank">Esc ×</button></header>
+<div id="slots"></div><div id="bankStatus"></div>
+<div class="flex"><button id="loadSlot">Import WAV / 8SVX</button><button id="removeSlot">Free unused</button><button id="cutSlot">Slice</button><button id="useMap" class="right">Play pads · P</button><button id="useSlot">Use pitched · Enter</button></div>
+</dialog>
+<dialog id="sliceDialog">
+<header>Breakbeat slicer <span id="sliceName"></span><button class="right" id="closeCuts">Esc ×</button></header>
+<div class="flex"><button id="grid4">4 cuts</button><button id="grid8">8 cuts</button><button id="grid16">16 cuts</button><button id="gridReset">Reset</button><button class="right" id="hearAll">Hear loop · Space</button></div>
+<p>Drag gold markers to adjust. Play pads from Z or click a slice to hear it.</p>
+<canvas id="sliceWave" width="1000" height="210"></canvas><div id="chops"></div><div id="sliceInfo"></div>
+<div class="flex"><label>New pattern <select id="cutRows"><option>16</option><option>32</option><option>64</option></select> rows</label><button class="right" id="addPads">Add pads · Enter</button><button id="withPattern">Add pads + new pattern · P</button></div>
+</dialog>
+<script src="tracker.js"></script><script src="song.js"></script><script src="project.js"></script><script src="bank.js"></script>
+</html>

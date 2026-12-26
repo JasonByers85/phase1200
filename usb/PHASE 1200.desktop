@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=PHASE 1200
+Comment=Sample and MIDI tracker
+Exec=/bin/sh /run/media/usb/Phase1200/Start.sh
+Path=/run/media/usb/Phase1200
+Icon=audio-x-generic
+Terminal=false
+StartupNotify=false
+Categories=AudioVideo;Audio;Sequencer;

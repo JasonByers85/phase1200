@@ -1,0 +1,131 @@
+PHASE 1200   /   Controls
+=========================
+Space plays or pauses. Esc stops. F1 shows keys. F11 toggles fullscreen.
+Ctrl+Q opens Exit. S saves and exits, Q discards changes and exits.
+In the sample editor the save option applies the current selection first.
+Shut down THEA1200 before removing the USB stick.
+
+MIDI
+F6 cycles ALSA raw MIDI ports, available USB MIDI 1.0 outputs and local
+preview. The USB fallback uses cable 0. It needs device access and an
+unclaimed USB MIDI interface. No kernel drivers are disconnected.
+F7 plays the same short note on each active MIDI track. Esc stops it.
+The hardware produces its own audio. Monitor the FM-1 as well as HDMI.
+Choose per-track receive channels on your firmware. SEL mode can route
+all notes to the selected part. Use different patches to check separation.
+If no MIDI output appears, check the data cable and device USB mode.
+With the FM-1 plugged in, press F6 and check the MIDI scan in the log.
+Permission errors, a busy port and no detected output are separate cases.
+The app sends notes only. It never writes patches or firmware.
+
+Controls
+Click track name, use arrows or click a cell. Click M or S to mute or solo.
+Z S X D C V G B H N J M and Q 2 W 3 E R 5 T 6 Y 7 U are two octaves.
+[ ] change octave. 9 and 0 change velocity. Minus / plus change tempo.
+F2 starts recording or joins playback. F2 again ends the take.
+Each MIDI track records up to four notes together on its own channel.
+Press F2 and play chords on the computer keyboard. Notes quantize to rows
+and retain individual lengths. Skip 0 stacks notes when stopped.
+A +2 after the first pitch means two more notes in that cell. Select the
+cell to see the pitches. Actual polyphony depends on your external synth.
+S1-S4 each play one sound at a time. Delete clears a cell or selected block.
+Use the updated PHASE app for projects saved with polyphonic MIDI.
+
+Block editing
+Stop playback and drag a rectangle of cells. Drag the row numbers to
+select all tracks. Drag beyond the top or bottom to scroll. All selects
+the active pattern. Ctrl+C copies, Ctrl+X cuts, Ctrl+V pastes at the
+clicked destination. The clipboard works across patterns.
+Duplicate (Ctrl+B) copies just the selected area directly below it.
+Double pattern (Ctrl+Shift+D) repeats every track, doubling the number
+of rows from 16 to 32 to 64 to 128. Each copy is independent.
+Paste and Duplicate overwrite destination cells including rests and
+extend the length as needed. Ctrl+Z restores the previous pattern.
+For a four-bar melody, make a 16-row beat, double twice, select M1,
+press F2 and play across the full 64 rows. F4 saves your project.
+Page Up/Down or left/right click CH to change a MIDI channel.
+F10 cycles Synth, Drums, Off. Comma / period change default gate.
+Drum preview uses the four sample slots. The external kit depends on the synth.
+
+Instrument bank and breakbeat slicer
+Select S1-S4. Click Bank or press Ctrl+I for 64 instruments, shared across
+four monophonic sample tracks. Click a slot to hear it. Use arrows and Space
+or double-click. Enter selects pitched playback. I imports into the chosen
+slot. F9 edits it. Replacing a sound changes all notes using that number.
+Page Up/Down in the tracker cycles loaded sounds for new notes only.
+The middle number in each sample cell is its instrument, in decimal.
+Slots 01-04 are the original kit. Delete twice frees an unused slot or
+whole slice group after 04 and clears note undo and clipboard. PHASE checks
+all patterns including hidden rows. The bank holds 8 MiB of sample data.
+
+Try F3 then Jungle Pads to play the ready-made loop. To chop the original,
+use Ctrl+I, choose 01, F9, then B (Slice break). For a new loop use
+Shift+F9 and open a WAV or 8SVX. Select the loop on the waveform before B.
+Pick 4, 8 or 16 equal slices. Drag gold markers to adjust. Click pads or use
+Z S X D C V G B H N J M Q 2 W 3 at the original pitch. Space hears the
+whole cut. Left/Right moves the selected start, Shift moves 64 samples.
+Reset restores equal spacing. Esc returns without changing the bank.
+
+Enter adds just the pads to free slots. P also builds a new independent
+pattern, placing the slices evenly over 16, 32 or 64 rows (Tab). Use 16
+rows at 168 BPM for the Jungle kit. Playback follows project BPM without
+time stretching. Song order stays unchanged. F8 adds the pattern to a song.
+F2 records the pads. To recall a map later, select any slice in Bank
+and press P. Enter in Bank uses one slice as a pitched instrument instead.
+F4 saves all instruments and maps. Projects with banks use phase-project-3
+and need this update. Previous projects still load with their original kit.
+
+Sample editor
+Click EDIT on S1 to S4 or select the track and press F9. Playback pauses.
+I opens Phase1200/Samples. Shift+F9 goes straight there from the tracker.
+Use arrows and Space to audition a file, then Enter to open it for editing.
+You can also drop a file from XFCE onto PHASE with a sample track selected.
+Opening another file replaces the draft. The original source file stays intact.
+
+Drag across the waveform to select a cut. Drag a gold handle to fine-tune.
+Z zooms to the selection. Left/right nudge the start by one sample.
+Shift+left/right nudge the end. A selects all. Backspace resets all edits.
+N normalizes the peak. R reverses. F and G toggle short fades in and out.
+Space auditions the edit. Enter trims and applies it to the instrument across all
+patterns. Esc discards the draft. Press F4 back in the tracker to save.
+W exports the selection to a new 8-bit mono Samples/S1-0001.wav etc.
+
+WAV input supports mono/stereo PCM at 8, 16, 24 or 32 bits and 32-bit float.
+WAVs convert to mono 8-bit at 16574 Hz. Single-octave uncompressed mono
+8SVX keeps its sample rate. Import up to 60 seconds and 32 MiB for WAV.
+Select at most 10 seconds for a project slot. Longer cuts can export to WAV.
+
+File and Edit
+Ctrl+F opens File. Ctrl+Shift+N creates a project. Type an optional name.
+Use Up/Down to switch between empty sample slots and your current kit.
+Tab or Left/Right selects Save and create, Discard and create, or Cancel.
+Enter confirms. Esc cancels. New projects start at 120 BPM with one
+32-row pattern. The selected MIDI device stays connected.
+
+Rows and Skip
+Click Rows or press Ctrl+L for 1 to 128 rows per pattern. Type a number or
+choose a preset, then press Enter. Shortening a pattern hides later notes.
+Growing it reveals them. New patterns inherit the current length.
+Click Skip or press Shift+, / Shift+. to adjust note entry by 0 to 127 rows.
+Zero stays in place. Four moves a beat. Skip wraps inside this pattern.
+Live recording follows playback. Skip is a session setting.
+Shift+Enter inserts a blank row from the cursor down in one track.
+Shift+Delete pulls that track up. The last row can be pushed out.
+Ctrl+Z undoes either edit. Other tracks and hidden rows are unchanged.
+
+Patterns
+Ctrl+N adds a blank pattern. Ctrl+D duplicates. Shift + Up/Down switches
+patterns while running. Shift + Left/Right moves between arrangement steps.
+F5 switches Pattern/Song. F8 opens the order list. A inserts the current
+pattern. Left/right changes its number. Minus / plus sets repeats.
+Shift + Up/Down moves steps. L toggles song loop. Enter cues. Space plays.
+
+Saving projects
+F4 or Ctrl+S saves your working project. On a new song, demo, kit or
+numbered take, type a project name and press Enter. F4 then updates
+that same .phase.json file. Ctrl+Shift+S saves as a new working copy.
+Ctrl+T makes a numbered snapshot without switching projects.
+F3 opens projects and snapshots. Opening a take then pressing F4 creates
+a separate named project. Built-in songs, kits and takes stay untouched.
+The project includes sample audio, patterns, order and MIDI settings.
+FM-1 patches stay on the device. Projects with chords need this update.
